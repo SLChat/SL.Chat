@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YouTube Growth AI Tool</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 h-screen flex">
+
+<!-- Sidebar -->
+<div class="w-64 bg-white border-r flex flex-col">
+  <div class="p-4 text-xl font-bold border-b">YT Growth AI</div>
+
+  <button onclick="newProject()" class="m-3 p-2 bg-black text-white rounded-lg">
+    + New Video
+  </button>
+
+  <div id="projectList" class="flex-1 overflow-y-auto p-2 space-y-2"></div>
+
+  <button onclick="openSettings()" class="m-3 p-2 border rounded-lg">
+    ⚙ Settings
+  </button>
+</div>
+
+<!-- Main -->
+<div class="flex-1 flex flex-col">
+
+  <!-- Input Panel -->
+  <div class="bg-white p-4 border-b space-y-3">
+
+    <input id="topic" placeholder="Enter video topic..."
+      class="w-full p-3 border rounded-lg">
+
+    <div class="flex gap-2">
+      <select id="audience" class="p-2 border rounded w-full">
+        <option>Beginners</option>
+        <option>Intermediate</option>
+        <option>Advanced</option>
+      </select>
+
+      <select id="length" class="p-2 border rounded w-full">
+        <option>Shorts</option>
+        <option>Long Video</option>
+      </select>
+
+      <select id="tone" class="p-2 border rounded w-full">
+        <option>Viral</option>
+        <option>Casual</option>
+        <option>Storytelling</option>
+      </select>
+    </div>
+
+    <button onclick="generateContent()" 
+      class="w-full bg-black text-white p-3 rounded-lg">
+      🚀 Generate Viral Content
+    </button>
+
+  </div>
+
+  <!-- Tabs -->
+  <div class="flex gap-2 p-3 bg-gray-50 border-b">
+    <button onclick="switchTab('titles')" class="tab">Titles</button>
+    <button onclick="switchTab('hooks')" class="tab">Hooks</button>
+    <button onclick="switchTab('script')" class="tab">Script</button>
+    <button onclick="switchTab('thumbnail')" class="tab">Thumbnail</button>
+    <button onclick="switchTab('retention')" class="tab">Retention</button>
+  </div>
+
+  <!-- Output -->
+  <div id="output" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+
+</div>
+
+<!-- Settings Modal -->
+<div id="settingsModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center">
+  <div class="bg-white p-6 rounded-xl w-80 space-y-3">
+    <h2 class="font-bold text-lg">Settings</h2>
+
+    <input id="apiKey" placeholder="OpenRouter API Key"
+      class="w-full p-2 border rounded">
+
+    <input id="modelName" placeholder="Model Name"
+      class="w-full p-2 border rounded">
+
+    <div class="flex justify-end gap-2">
+      <button onclick="saveSettings()" class="bg-black text-white px-4 py-1 rounded">Save</button>
+      <button onclick="closeSettings()" class="border px-4 py-1 rounded">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentTab = "titles";
+let projects = JSON.parse(localStorage.getItem("projects") || "[]");
+
+window.onload = () => {
+  renderProjects();
+};
+
+// Sidebar
+function newProject(){
+  const p = {id: Date.now(), title: "New Video"};
+  projects.unshift(p);
+  localStorage.setItem("projects", JSON.stringify(projects));
+  renderProjects();
+}
+
+function renderProjects(){
+  const list = document.getElementById("projectList");
+  list.innerHTML = "";
+  projects.forEach(p=>{
+    const div = document.createElement("div");
+    div.className = "p-2 bg-gray-100 rounded";
+    div.innerText = p.title;
+    list.appendChild(div);
+  });
+}
+
+// Tabs
+function switchTab(tab){
+  currentTab = tab;
+  generateContent();
+}
+
+// Generate Content (Dummy AI for now)
+function generateContent(){
+  const topic = document.getElementById("topic").value || "YouTube Growth";
+
+  let content = [];
+
+  if(currentTab === "titles"){
+    content = [
+      `🔥 ${topic} Secret Nobody Tells You`,
+      `${topic} in 30 Days (Real Strategy)`,
+      `I Tried ${topic} for 7 Days…`
+    ];
+  }
+
+  if(currentTab === "hooks"){
+    content = [
+      "Stop scrolling… this will change your channel.",
+      "Agar tum ye nahi kar rahe, tum fail ho jaoge.",
+      "This one trick = viral video."
+    ];
+  }
+
+  if(currentTab === "script"){
+    content = [
+      "Hook → Problem → Solution → Result",
+      "Explain strategy step-by-step",
+      "End with strong CTA"
+    ];
+  }
+
+  if(currentTab === "thumbnail"){
+    content = [
+      "BIG RED TEXT: 'DON’T DO THIS'",
+      "Face + Shock Expression",
+      "Arrow + Circle Highlight"
+    ];
+  }
+
+  if(currentTab === "retention"){
+    content = [
+      "0-5 sec: Strong Hook",
+      "20 sec: Pattern Interrupt",
+      "End: Surprise payoff"
+    ];
+  }
+
+  renderOutput(content);
+}
+
+// Render Output
+function renderOutput(list){
+  const box = document.getElementById("output");
+  box.innerHTML = "";
+
+  list.forEach(item=>{
+    const div = document.createElement("div");
+    div.className = "bg-white p-4 rounded-xl shadow flex justify-between items-center";
+
+    div.innerHTML = `
+      <span>${item}</span>
+      <button onclick="copyText(this)" class="text-sm border px-2 py-1 rounded">Copy</button>
+    `;
+
+    box.appendChild(div);
+  });
+}
+
+// Copy
+function copyText(btn){
+  const text = btn.parentElement.querySelector("span").innerText;
+  navigator.clipboard.writeText(text);
+  btn.innerText = "Copied!";
+}
+
+// Settings
+function openSettings(){
+  document.getElementById("settingsModal").classList.remove("hidden");
+}
+
+function closeSettings(){
+  document.getElementById("settingsModal").classList.add("hidden");
+}
+
+function saveSettings(){
+  localStorage.setItem("apiKey", document.getElementById("apiKey").value);
+  localStorage.setItem("model", document.getElementById("modelName").value);
+  closeSettings();
+}
+</script>
+
+<style>
+.tab {
+  padding: 6px 12px;
+  background: white;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+}
+</style>
+
+</body>
+</html>
